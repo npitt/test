@@ -1,0 +1,411 @@
+/* ============================================================
+   style.css — 俄羅斯方塊暗色主題 + Glassmorphism
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@400;600&display=swap');
+
+/* ── CSS Custom Properties ─────────────── */
+:root {
+  --bg-dark: #0a0a1a;
+  --bg-card: rgba(255, 255, 255, 0.05);
+  --bg-card-hover: rgba(255, 255, 255, 0.08);
+  --border-glass: rgba(255, 255, 255, 0.1);
+  --text-primary: #e0e0ff;
+  --text-secondary: rgba(224, 224, 255, 0.6);
+  --accent-cyan: #00f5ff;
+  --accent-pink: #ff3860;
+  --accent-purple: #bf00ff;
+  --glow-cyan: rgba(0, 245, 255, 0.4);
+  --glow-pink: rgba(255, 56, 96, 0.4);
+  --font-display: 'Orbitron', monospace;
+  --font-body: 'Inter', sans-serif;
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+/* ── Reset & Base ──────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--text-primary);
+  background: var(--bg-dark);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  position: relative;
+}
+
+/* ── 動畫背景粒子 ─────────────────────── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(600px circle at 20% 30%, rgba(0,245,255,0.08), transparent 60%),
+    radial-gradient(500px circle at 80% 70%, rgba(191,0,255,0.08), transparent 60%),
+    radial-gradient(400px circle at 50% 50%, rgba(255,56,96,0.05), transparent 60%);
+  z-index: 0;
+  animation: bgShift 15s ease-in-out infinite alternate;
+}
+
+@keyframes bgShift {
+  0%   { transform: scale(1) translate(0, 0); }
+  50%  { transform: scale(1.1) translate(-2%, 3%); }
+  100% { transform: scale(1) translate(2%, -2%); }
+}
+
+/* ── 主容器 ────────────────────────────── */
+.game-wrapper {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  padding: 20px;
+  max-height: 100vh;
+}
+
+/* ── 玻璃面板 ──────────────────────────── */
+.glass-panel {
+  background: var(--bg-card);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+/* ── 遊戲主區域 ────────────────────────── */
+.game-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.game-area h1 {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 900;
+  letter-spacing: 3px;
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-transform: uppercase;
+}
+
+.canvas-wrapper {
+  position: relative;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  box-shadow:
+    0 0 30px rgba(0,245,255,0.1),
+    0 0 60px rgba(191,0,255,0.05),
+    inset 0 0 20px rgba(0,0,0,0.4);
+}
+
+#game-canvas {
+  display: block;
+}
+
+/* ── 遮罩 ──────────────────────────────── */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(6px);
+  border-radius: var(--radius-sm);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.overlay-title {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-pink));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.overlay-subtitle {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.overlay .final-score {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  color: var(--accent-cyan);
+  text-shadow: 0 0 20px var(--glow-cyan);
+}
+
+.overlay .final-score-label {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+/* ── 側邊面板 ──────────────────────────── */
+.side-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 160px;
+}
+
+.panel-section {
+  text-align: center;
+}
+
+.panel-section h3 {
+  font-family: var(--font-display);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.preview-canvas {
+  display: block;
+  margin: 0 auto;
+  border-radius: 8px;
+  background: rgba(0,0,0,0.3);
+}
+
+/* ── 分數區 ────────────────────────────── */
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.stat-item {
+  text-align: center;
+}
+
+.stat-item .label {
+  font-family: var(--font-display);
+  font-size: 0.55rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.stat-item .value {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--accent-cyan);
+  text-shadow: 0 0 10px var(--glow-cyan);
+}
+
+/* ── 按鈕 ──────────────────────────────── */
+.btn-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.btn {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 10px 16px;
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.btn:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 15px var(--glow-cyan);
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: translateY(0);
+  box-shadow: 0 0 8px var(--glow-cyan);
+}
+
+.btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, rgba(0,245,255,0.15), rgba(191,0,255,0.15));
+  border-color: var(--accent-cyan);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, rgba(0,245,255,0.25), rgba(191,0,255,0.25));
+}
+
+/* ── 觸控控制 ──────────────────────────── */
+.touch-controls {
+  display: none;
+  gap: 8px;
+  padding: 10px 0;
+  justify-content: center;
+}
+
+.touch-row {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.touch-btn {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  border: 1px solid var(--border-glass);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 1.3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: all 0.15s ease;
+  backdrop-filter: blur(10px);
+}
+
+.touch-btn:active {
+  background: rgba(0,245,255,0.2);
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 12px var(--glow-cyan);
+  transform: scale(0.93);
+}
+
+.touch-btn.wide {
+  width: 76px;
+}
+
+/* ── 快捷鍵提示 ────────────────────────── */
+.controls-hint {
+  font-size: 0.6rem;
+  color: var(--text-secondary);
+  line-height: 1.8;
+  text-align: left;
+}
+
+.controls-hint kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  font-family: var(--font-display);
+  font-size: 0.55rem;
+}
+
+/* ── 響應式 ────────────────────────────── */
+@media (max-width: 768px) {
+  body {
+    overflow: auto;
+  }
+
+  .game-wrapper {
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+  }
+
+  .side-panel {
+    flex-direction: row;
+    flex-wrap: wrap;
+    width: 100%;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .side-panel .glass-panel {
+    padding: 10px;
+  }
+
+  .side-panel .panel-section h3 {
+    font-size: 0.55rem;
+  }
+
+  .stat-item .value {
+    font-size: 1rem;
+  }
+
+  .btn-group {
+    flex-direction: row;
+  }
+
+  .controls-hint {
+    display: none;
+  }
+
+  .touch-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  #game-canvas {
+    max-width: 85vw;
+    height: auto;
+  }
+}
+
+@media (max-width: 400px) {
+  .touch-btn {
+    width: 48px;
+    height: 48px;
+    font-size: 1.1rem;
+  }
+
+  .touch-btn.wide {
+    width: 64px;
+  }
+}
+
+/* ── 消行動畫 ──────────────────────────── */
+@keyframes rowFlash {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
